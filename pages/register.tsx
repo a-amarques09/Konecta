@@ -9,6 +9,7 @@ interface RegisterFormData {
     password: string;
     confirmPassword: string;
     phone?: string;
+    userType: 'CUSTOMER' | 'SELLER' | 'PROFESSIONAL' | 'COMPANY';
 }
 
 const Register: React.FC = () => {
@@ -18,6 +19,7 @@ const Register: React.FC = () => {
         password: '',
         confirmPassword: '',
         phone: '',
+        userType: 'CUSTOMER',
     });
     const [error, setError] = useState<string>('');
     const [success, setSuccess] = useState<string>('');
@@ -82,6 +84,7 @@ const Register: React.FC = () => {
                     email: formData.email,
                     password: formData.password,
                     phone: formData.phone,
+                    userType: formData.userType,
                 }),
             });
             const data = await res.json();
@@ -215,6 +218,58 @@ const Register: React.FC = () => {
                             className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
                             placeholder="+244 9XX XXX XXX"
                         />
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-3">
+                            Tipo de conta
+                        </label>
+                        <div className="grid grid-cols-2 gap-3">
+                            <label className="flex items-center p-3 border border-gray-300 rounded-md cursor-pointer hover:border-[#2563EB] transition-colors">
+                                <input
+                                    type="radio"
+                                    name="userType"
+                                    value="CUSTOMER"
+                                    checked={formData.userType === 'CUSTOMER'}
+                                    onChange={(e) => setFormData({ ...formData, userType: e.target.value as 'CUSTOMER' | 'SELLER' | 'PROFESSIONAL' | 'COMPANY' })}
+                                    className="mr-2 text-[#2563EB]"
+                                />
+                                <span className="text-sm text-gray-700">Usuário</span>
+                            </label>
+                            <label className="flex items-center p-3 border border-gray-300 rounded-md cursor-pointer hover:border-[#2563EB] transition-colors">
+                                <input
+                                    type="radio"
+                                    name="userType"
+                                    value="SELLER"
+                                    checked={formData.userType === 'SELLER'}
+                                    onChange={(e) => setFormData({ ...formData, userType: e.target.value as 'CUSTOMER' | 'SELLER' | 'PROFESSIONAL' | 'COMPANY' })}
+                                    className="mr-2 text-[#2563EB]"
+                                />
+                                <span className="text-sm text-gray-700">Vendedor</span>
+                            </label>
+                            <label className="flex items-center p-3 border border-gray-300 rounded-md cursor-pointer hover:border-[#2563EB] transition-colors">
+                                <input
+                                    type="radio"
+                                    name="userType"
+                                    value="PROFESSIONAL"
+                                    checked={formData.userType === 'PROFESSIONAL'}
+                                    onChange={(e) => setFormData({ ...formData, userType: e.target.value as 'CUSTOMER' | 'SELLER' | 'PROFESSIONAL' | 'COMPANY' })}
+                                    className="mr-2 text-[#2563EB]"
+                                />
+                                <span className="text-sm text-gray-700">Profissional</span>
+                            </label>
+                            <label className="flex items-center p-3 border border-gray-300 rounded-md cursor-pointer hover:border-[#2563EB] transition-colors">
+                                <input
+                                    type="radio"
+                                    name="userType"
+                                    value="COMPANY"
+                                    checked={formData.userType === 'COMPANY'}
+                                    onChange={(e) => setFormData({ ...formData, userType: e.target.value as 'CUSTOMER' | 'SELLER' | 'PROFESSIONAL' | 'COMPANY' })}
+                                    className="mr-2 text-[#2563EB]"
+                                />
+                                <span className="text-sm text-gray-700">Empresa</span>
+                            </label>
+                        </div>
                     </div>
 
                     <button

@@ -15,6 +15,7 @@ export default async function handler(
         email: string;
         password: string;
         phone?: string;
+        userType?: 'CUSTOMER' | 'SELLER' | 'PROFESSIONAL' | 'COMPANY';
     };
 
     try {
@@ -34,7 +35,7 @@ export default async function handler(
                 email: body.email,
                 password: hashedPassword,
                 phone: body.phone || null,
-                role: 'CUSTOMER',
+                role: body.userType || 'CUSTOMER',
             },
         });
 
