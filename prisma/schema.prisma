@@ -26,10 +26,69 @@ model User {
     sessions      Session[]
     products      Product[]
     sellerProfile SellerProfile?
+    userProfiles  UserProfile[]
     orders        Order[]
     requests      Request[]
 
     @@index([email])
+}
+
+model UserProfile {
+    id        String          @id @default(uuid())
+    userId    String
+    type      UserProfileType
+    isPrimary Boolean         @default(false)
+    isActive  Boolean         @default(true)
+
+    // Dados pessoais comuns a todos os perfis
+    displayName  String?
+    phone        String?
+    province     String?
+    municipality String?
+    neighborhood String?
+    bio          String?
+    profileImage String?
+
+    // Campos específicos - Profissional
+    professionalName  String?
+    areaOfExpertise   String?
+    specialties       String?
+    yearsOfExperience Int?
+    servicesOffered   String?
+    pricingInfo       String?
+    portfolio         String?
+    availability      String?
+    serviceArea       String?
+
+    // Campos específicos - Vendedor
+    sellerType        String?
+    productCategories String?
+    deliveryZones     String?
+    deliveryMethods   String?
+    paymentMethods    String?
+    storeAddress      String?
+
+    // Campos específicos - Empresa
+    companyName        String?
+    representativeName String?
+    companyEmail       String?
+    activityCategory   String?
+    nif                String?
+    physicalAddress    String?
+    website            String?
+    socialMedia        String?
+    businessHours      String?
+    businessContact    String?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@index([userId])
+    @@index([type])
+    @@index([isPrimary])
+    @@index([isActive])
 }
 
 model Request {
@@ -219,6 +278,13 @@ enum UserRole {
     PROFESSIONAL
     COMPANY
     ADMIN
+}
+
+enum UserProfileType {
+    CUSTOMER
+    PROFESSIONAL
+    SELLER
+    COMPANY
 }
 
 enum ProductCondition {
