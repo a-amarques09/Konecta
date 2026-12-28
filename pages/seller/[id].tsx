@@ -219,7 +219,7 @@ const SellerProfile: React.FC = () => {
                                     href={seller.website}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-[#2563EB] hover:underline text-gray-700"
+                                    className="text-[#2563EB] hover:underline"
                                 >
                                     {seller.website}
                                 </a>
