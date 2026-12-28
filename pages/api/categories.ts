@@ -1,53 +1,76 @@
-import { NextApiRequest, NextApiResponse } from 'next';
+import type { NextApiRequest, NextApiResponse } from 'next';
+import { Prisma } from '@prisma/client';
 import prisma from '@/lib/prisma';
+
+/**
+ * Output shape consumed by pages/categories.tsx (CategoryData).
+ * Kept in sync with that frontend interface.
+ */
+interface CategoryNode {
+    id: string;
+    name: string;
+    slug: string;
+    description: string | null;
+    image: string | null;
+    parentId: string | null;
+    _count: { products: number };
+    children: CategoryNode[];
+}
+
+type CategoryWithCounts = Prisma.CategoryGetPayload<{
+    include: {
+        _count: { select: { products: true } };
+        children: {
+            include: {
+                _count: { select: { products: true } };
+            };
+        };
+    };
+}>;
 
 export default async function handler(
     req: NextApiRequest,
     res: NextApiResponse
 ) {
     if (req.method !== 'GET') {
+        res.setHeader('Allow', 'GET');
         return res.status(405).json({ error: 'Method not allowed' });
     }
 
     try {
-        const cats = await prisma.category.findMany({
+        const categories = (await prisma.category.findMany({
             where: { parentId: null },
             include: {
+                _count: {
+                    select: { products: true },
+                },
                 children: {
                     include: {
-                        products: {
-                            select: { _count: true },
+                        _count: {
+                            select: { products: true },
                         },
                     },
-                },
-                products: {
-                    select: { _count: true },
+                    orderBy: { name: 'asc' },
                 },
             },
             orderBy: { name: 'asc' },
-        });
+        })) as CategoryWithCounts[];
 
-        const formatted = cats.map((c: any) => ({
+        const build = (c: CategoryWithCounts): CategoryNode => ({
             id: c.id,
             name: c.name,
             slug: c.slug,
             description: c.description,
             image: c.image,
             parentId: c.parentId,
-            _count: { products: c.products?._count || 0 },
-            children: (c.children ?? []).map((ch: any) => ({
-                id: ch.id,
-                name: ch.name,
-                slug: ch.slug,
-                description: ch.description,
-                image: ch.image,
-                parentId: ch.parentId,
-                _count: { products: ch.products?._count || 0 },
-            })),
-        }));
+            _count: { products: c._count.products },
+            children: (c.children ?? []).map((ch) =>
+                build(ch as CategoryWithCounts)
+            ),
+        });
 
-        return res.status(200).json(formatted);
-    } catch (error: any) {
+        return res.status(200).json(categories.map(build));
+    } catch (error) {
         console.error('Error fetching categories:', error);
         return res.status(500).json({ error: 'Internal server error' });
     }
