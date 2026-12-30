@@ -30,6 +30,9 @@ model User {
     orders        Order[]
     requests      Request[]
 
+    categorySuggestionsAsAuthor   CategorySuggestion[] @relation("CategorySuggestionAuthor")
+    categorySuggestionsAsReviewer CategorySuggestion[] @relation("CategorySuggestionReviewer")
+
     @@index([email])
 }
 
@@ -175,18 +178,51 @@ model SellerProfile {
 }
 
 model Category {
-    id          String     @id @default(uuid())
-    name        String
-    slug        String     @unique
-    description String?
-    image       String?
-    parentId    String?
-    parent      Category?  @relation("CategoryChildren", fields: [parentId], references: [id])
-    children    Category[] @relation("CategoryChildren")
-    products    Product[]
+    id                            String     @id @default(uuid())
+    name                          String
+    slug                          String     @unique
+    description                   String?
+    image                         String?
+    type                          CategoryType @default(PRODUCT)
+    isActive                      Boolean    @default(true)
+    parentId                      String?
+    parent                        Category?  @relation("CategoryChildren", fields: [parentId], references: [id])
+    children                      Category[] @relation("CategoryChildren")
+    products                      Product[]
+    subcategorySuggestions        CategorySuggestion[] @relation("CategorySuggestionParent")
 
     @@index([slug])
     @@index([parentId])
+    @@index([type])
+    @@index([isActive])
+}
+
+model CategorySuggestion {
+    id                String                   @id @default(uuid())
+    name              String
+    description       String?
+    type              CategoryType
+    status            CategorySuggestionStatus @default(PENDING)
+
+    authorId          String
+    author            User                     @relation("CategorySuggestionAuthor", fields: [authorId], references: [id])
+
+    reviewerId        String?
+    reviewer          User?                    @relation("CategorySuggestionReviewer", fields: [reviewerId], references: [id])
+
+    parentCategoryId  String?
+    parentCategory    Category?                @relation("CategorySuggestionParent", fields: [parentCategoryId], references: [id])
+
+    reviewedAt        DateTime?
+    rejectionReason   String?
+    createdAt         DateTime                 @default(now())
+    updatedAt         DateTime                 @updatedAt
+
+    @@index([status])
+    @@index([type])
+    @@index([authorId])
+    @@index([reviewerId])
+    @@index([parentCategoryId])
 }
 
 model Product {
@@ -270,6 +306,17 @@ model OrderItem {
 
     @@index([orderId])
     @@index([productId])
+}
+
+enum CategoryType {
+    PRODUCT
+    SERVICE
+}
+
+enum CategorySuggestionStatus {
+    PENDING
+    APPROVED
+    REJECTED
 }
 
 enum UserRole {
