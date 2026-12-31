@@ -38,8 +38,23 @@ export default async function handler(
     }
 
     try {
+        const { type } = req.query as { type?: 'PRODUCT' | 'SERVICE' };
+
+        const where: {
+            parentId: null;
+            isActive: boolean;
+            type?: 'PRODUCT' | 'SERVICE';
+        } = {
+            parentId: null,
+            isActive: true,
+        };
+
+        if (type) {
+            where.type = type;
+        }
+
         const categories = (await prisma.category.findMany({
-            where: { parentId: null },
+            where,
             include: {
                 _count: {
                     select: { products: true },
