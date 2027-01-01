@@ -61,7 +61,7 @@ const ProductCreate: React.FC = () => {
 
     const loadCategories = async () => {
         try {
-            const res = await fetch('/api/categories');
+            const res = await fetch('/api/categories?type=PRODUCT');
             const cats = await res.json();
             if (!res.ok) throw new Error(cats?.error);
             setCategories(cats.map((c: any) => ({ id: c.id, name: c.name })));

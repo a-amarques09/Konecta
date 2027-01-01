@@ -45,6 +45,23 @@ export default async function handler(
         return res.status(400).json({ error: 'Pelo menos uma imagem é obrigatória' });
     }
 
+    // Validar que a categoria selecionada é do tipo PRODUCT
+    const category = await prisma.category.findUnique({
+        where: { id: categoryId },
+    });
+
+    if (!category) {
+        return res.status(400).json({ error: 'Categoria não encontrada' });
+    }
+
+    if (category.type !== 'PRODUCT') {
+        return res.status(400).json({ error: 'Esta categoria não é válida para produtos' });
+    }
+
+    if (!category.isActive) {
+        return res.status(400).json({ error: 'Esta categoria não está ativa' });
+    }
+
     try {
         const sellerProfile = await prisma.sellerProfile.findUnique({
             where: { userId: session.user.id },
